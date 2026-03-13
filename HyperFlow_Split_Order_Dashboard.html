@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyperFlow Spot — Split Order Feature Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;
+    --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;
+    --yellow:#d29922;--purple:#bc8cff;--orange:#f0883e;--red:#f85149;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px}
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-dot{width:10px;height:10px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent)}
+  header h1{font-size:18px;font-weight:600}
+  .sub-hdr{font-size:12px;color:var(--muted);margin-top:2px}
+  .badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted)}
+  main{padding:24px 28px;max-width:1440px;margin:0 auto}
+  .sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:28px 0 12px}
+  .sec:first-child{margin-top:0}
+  .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+  .kpi .val{font-size:24px;font-weight:700;letter-spacing:-.5px}
+  .kpi .hint{font-size:11px;color:var(--muted);margin-top:4px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .card h3{font-size:13px;font-weight:600;margin-bottom:4px}
+  .card .csub{font-size:11px;color:var(--muted);margin-bottom:16px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .15s}
+  .tab:hover,.tab.active{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.1)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:var(--surface2);color:var(--muted);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.05em;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:9px 14px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .pill{display:inline-block;border-radius:12px;padding:2px 8px;font-size:10px;font-weight:600}
+  .pg{background:rgba(63,185,80,.15);color:var(--green)}
+  .pb{background:rgba(88,166,255,.15);color:var(--accent)}
+  .pp{background:rgba(188,140,255,.15);color:var(--purple)}
+  .ins-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .ins{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .ins .ico{font-size:20px;margin-bottom:8px}
+  .ins h4{font-size:13px;font-weight:600;margin-bottom:6px}
+  .ins p{font-size:12px;color:var(--muted);line-height:1.6}
+  .hi{color:var(--green);font-weight:600}
+  .hy{color:var(--yellow);font-weight:600}
+  footer{text-align:center;padding:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);margin-top:36px}
+  @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}.ins-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <div><h1>HyperFlow Spot — Split Order Feature Analysis</h1>
+    <div class="sub-hdr">CLOB (HyperCore) + AMM (HyperEVM) Hybrid Routing · 30 iterations · 6 pairs · 1,821 observations</div></div>
+  </div>
+  <div class="badge">Simulation · 2026-03-12</div>
+</header>
+
+<main>
+<div class="sec">Key Metrics</div>
+<div class="kpi-grid">
+  <div class="kpi"><div class="lbl">Total Observations</div><div class="val" style="color:var(--accent)">1,821</div><div class="hint">30 iters × 6 pairs</div></div>
+  <div class="kpi"><div class="lbl">Observations with Improvement</div><div class="val" style="color:var(--green)">32.1%</div><div class="hint">584 of 1,821 records</div></div>
+  <div class="kpi"><div class="lbl">Avg Improvement (when better)</div><div class="val" style="color:var(--green)">25.5 bps</div><div class="hint">0.255% over CLOB-only</div></div>
+  <div class="kpi"><div class="lbl">Max Single Improvement</div><div class="val" style="color:var(--orange)">194.8 bps</div><div class="hint">USDC→UBTC, $20 order</div></div>
+  <div class="kpi"><div class="lbl">EVM-Only Route Rate</div><div class="val" style="color:var(--purple)">24.8%</div><div class="hint">AMM outperforms CLOB at small sizes</div></div>
+  <div class="kpi"><div class="lbl">True Split Route Rate</div><div class="val" style="color:var(--yellow)">7.2%</div><div class="hint">Both AMM + CLOB used</div></div>
+</div>
+
+<div class="sec">Route Distribution & Improvement by Route Type</div>
+<div class="g2">
+  <div class="card">
+    <h3>Overall Route Distribution</h3>
+    <div class="csub">How the optimizer routed 1,821 simulated orders</div>
+    <div style="height:240px;position:relative"><canvas id="routePie"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Average Improvement by Route Type</h3>
+    <div class="csub">Mean price improvement over CLOB-only baseline (basis points)</div>
+    <div style="height:240px;position:relative"><canvas id="routeBar"></canvas></div>
+  </div>
+</div>
+
+<div class="sec">Price Improvement vs. Order Size — By Pair</div>
+<div class="card">
+  <h3>Price Improvement (%) by Order Size</h3>
+  <div class="csub">Select a trading pair. Larger improvement at small sizes = AMM competitiveness; drop-off at large sizes = CLOB becomes more efficient.</div>
+  <div class="tabs" id="tabs1"></div>
+  <div style="height:300px;position:relative"><canvas id="amtChart"></canvas></div>
+</div>
+
+<div class="sec">Route Mix by Order Size</div>
+<div class="card">
+  <h3>Route Selection Breakdown by Order Size</h3>
+  <div class="csub">Stacked view of routing strategy across order sizes. EVM dominates small orders; CLOB takes over at scale. Out of 30 iterations per size.</div>
+  <div class="tabs" id="tabs2"></div>
+  <div style="height:300px;position:relative"><canvas id="stackChart"></canvas></div>
+</div>
+
+<div class="sec">Per-Pair Improvement Overview</div>
+<div class="g3">
+  <div class="card"><h3>HYPE → USDC</h3><div class="csub">Avg improvement by amount</div><div style="height:190px;position:relative"><canvas id="m0"></canvas></div></div>
+  <div class="card"><h3>UETH → USDC</h3><div class="csub">Avg improvement by amount</div><div style="height:190px;position:relative"><canvas id="m1"></canvas></div></div>
+  <div class="card"><h3>UBTC → USDC</h3><div class="csub">Avg improvement by amount</div><div style="height:190px;position:relative"><canvas id="m2"></canvas></div></div>
+  <div class="card"><h3>USDC → HYPE</h3><div class="csub">Avg improvement by amount</div><div style="height:190px;position:relative"><canvas id="m3"></canvas></div></div>
+  <div class="card"><h3>USDC → UETH</h3><div class="csub">Avg improvement by amount</div><div style="height:190px;position:relative"><canvas id="m4"></canvas></div></div>
+  <div class="card"><h3>USDC → UBTC</h3><div class="csub">Avg improvement by amount</div><div style="height:190px;position:relative"><canvas id="m5"></canvas></div></div>
+</div>
+
+<div class="sec">Detailed Pair Statistics</div>
+<div class="card">
+  <h3>Summary Table — All Trading Pairs</h3>
+  <div class="csub">Aggregated across 30 iterations per pair</div>
+  <table>
+    <thead><tr>
+      <th>Pair</th><th>Obs</th><th>Split (EVM+CLOB)</th><th>EVM Only</th><th>CLOB Only</th>
+      <th>% With Improvement</th><th>Avg Imp (bps)</th><th>Max Imp (bps)</th><th>Best Size Range</th>
+    </tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+</div>
+
+<div class="sec">Key Insights</div>
+<div class="ins-grid">
+  <div class="ins"><div class="ico">⚡</div><h4>AMM Excels at Small Order Sizes</h4><p>For orders under ~$200 USDC equivalent, routing entirely through HyperEVM (AMM) delivers <span class="hi">up to 194.8 bps (1.95%)</span> improvement. Most pronounced on USDC→UBTC and USDC→HYPE, where AMM spreads are tighter than CLOB at retail sizes.</p></div>
+  <div class="ins"><div class="ico">🔀</div><h4>Split Routing Bridges Medium Orders</h4><p>Between ~$500–$10K order sizes, the algorithm splits between EVM and CLOB, capturing <span class="hi">avg 1.06 bps</span> improvement. Typical EVM allocation in a split is <span class="hy">10–45%</span>, directing the rest to CLOB for deeper liquidity depth.</p></div>
+  <div class="ins"><div class="ico">📊</div><h4>CLOB Dominates Large Orders</h4><p>Orders above $20K–$50K route exclusively through HyperCore (CLOB). At this scale, AMM slippage outweighs any spread benefit, and the optimizer correctly applies <span class="hy">CLOB-only routing</span> — no performance regression vs. baseline.</p></div>
+  <div class="ins"><div class="ico">🎯</div><h4>USDC→UBTC Highest Gains</h4><p>The USDC→UBTC pair shows the strongest split order advantage: <span class="hi">avg 22.3 bps</span> overall and up to 1.56% on EVM-only at $20 size. AMM pools for BTC have particularly competitive pricing vs. CLOB at retail order sizes.</p></div>
+  <div class="ins"><div class="ico">🔒</div><h4>Zero Regression Risk</h4><p>Every routing decision — EVM, Split, or CLOB — matches or <span class="hi">strictly improves</span> over CLOB-only baseline. Zero observations showed degradation. CLOB-only outcomes are neutral (0.00%), not negative, confirming safe fallback behavior at all times.</p></div>
+  <div class="ins"><div class="ico">⏱️</div><h4>No Latency Overhead</h4><p>Both routing modes show <span class="hi">identical latency profiles</span> (mean ~40.8ms, median ~29.2ms). The hybrid routing logic adds no observable delay, keeping the feature completely transparent to end users from a response time perspective.</p></div>
+</div>
+</main>
+
+<footer>HyperFlow Spot · Split Order Simulation · 2026-03-12 · 30 iterations · 6 trading pairs · 1,821 observations</footer>
+
+<script>
+Chart.defaults.color='#8b949e';
+Chart.defaults.borderColor='#30363d';
+Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+
+const C={evm:'#bc8cff',spl:'#58a6ff',clb:'#3fb950',line:'#f0883e'};
+
+// ── Route Pie
+new Chart('routePie',{type:'doughnut',data:{
+  labels:['CLOB Only','EVM Only','Split (EVM+CLOB)'],
+  datasets:[{data:[1237,452,132],backgroundColor:[C.clb+'33',C.evm+'55',C.spl+'55'],borderColor:[C.clb,C.evm,C.spl],borderWidth:2,hoverOffset:6}]
+},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{
+  legend:{position:'right',labels:{padding:14,font:{size:12},color:'#e6edf3'}},
+  tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw.toLocaleString()} (${(c.raw/1821*100).toFixed(1)}%)`}}
+}}});
+
+// ── Route Bar
+new Chart('routeBar',{type:'bar',data:{
+  labels:['EVM Only\n(452 obs)','Split EVM+CLOB\n(132 obs)','CLOB Only\n(1,237 obs)'],
+  datasets:[{label:'Avg improvement (bps)',data:[32.69,1.06,0],
+    backgroundColor:[C.evm+'88',C.spl+'88',C.clb+'44'],
+    borderColor:[C.evm,C.spl,C.clb],borderWidth:2,borderRadius:6}]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{
+  legend:{display:false},
+  tooltip:{callbacks:{label:c=>` ${c.raw} bps`}}
+},scales:{
+  x:{ticks:{font:{size:11}}},
+  y:{title:{display:true,text:'Basis Points (bps)',color:'#8b949e'},grid:{color:'#21262d'}}
+}}});
+
+// ── Data by pair
+const PAIRS=['HYPE→USDC','UETH→USDC','UBTC→USDC','USDC→HYPE','USDC→UETH','USDC→UBTC'];
+const AD={
+  'HYPE→USDC':{a:[1,10,50,100,200,500,1000],i:[0.0633,0.049,0.0366,0.0283,0.025,0.0107,0.0048],evm:[19,17,15,15,13,5,0],spl:[1,2,3,3,1,8,8],clb:[10,11,12,12,16,17,22]},
+  'UETH→USDC':{a:[0.05,0.1,1,5,10,20,50],i:[0.0178,0.0089,0,0,0,0,0],evm:[0,0,0,0,0,0,0],spl:[9,8,0,0,0,0,0],clb:[21,22,30,30,30,30,30]},
+  'UBTC→USDC':{a:[0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5],i:[0.0118,0.0177,0.0062,0.0055,0.0073,0.0095,0.0012,0.0006,0,0,0,0],evm:[3,3,3,3,3,3,3,3,6,0,0,0],spl:[4,4,4,4,5,7,3,3,0,0,0,0],clb:[23,23,23,23,22,20,24,24,24,30,30,30]},
+  'USDC→HYPE':{a:[20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000],i:[0.84019,0.43741,0.21322,0.09049,0.04449,0.03354,0.02639,0.01754,0.00934,0.00316,0,0],evm:[29,29,29,29,29,25,24,23,22,12,0,0],spl:[0,0,0,0,0,0,0,0,0,6,0,0],clb:[1,1,1,1,1,5,6,7,8,12,30,30]},
+  'USDC→UETH':{a:[20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000],i:[0.2858,0.1344,0.0682,0.0285,0.0079,0.0237,0,0,0,0,0,0],evm:[30,30,30,28,22,0,0,0,0,0,0,0],spl:[0,0,0,2,2,0,0,0,0,0,0,0],clb:[0,0,0,0,6,30,30,30,30,30,30,30]},
+  'USDC→UBTC':{a:[20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000],i:[1.5577,0.5543,0.3485,0.1473,0.0487,0.0211,0.0056,0.0003,0.0002,0,0,0],evm:[28,28,26,20,12,3,0,0,0,0,0,0],spl:[0,0,0,0,0,14,8,4,2,0,0,0],clb:[1,2,4,7,13,13,22,26,28,30,30,30]}
+};
+
+// ── Interactive pair charts
+let c1=null,c2=null,ap='USDC→UBTC',ap2='USDC→UBTC';
+function tabs(cid,ap,fn){
+  const el=document.getElementById(cid);
+  PAIRS.forEach(p=>{
+    const b=document.createElement('button');
+    b.className='tab'+(p===ap?' active':'');b.textContent=p;
+    b.onclick=()=>{el.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');fn(p)};
+    el.appendChild(b);
+  });
+}
+function mkLineChart(p){
+  ap=p;const d=AD[p];
+  if(c1)c1.destroy();
+  const tok=p.split('→')[0];
+  c1=new Chart('amtChart',{type:'line',data:{
+    labels:d.a.map(x=>x.toLocaleString()),
+    datasets:[{label:'Avg Improvement (%)',data:d.i,borderColor:C.line,backgroundColor:C.line+'22',borderWidth:2.5,pointRadius:5,pointHoverRadius:7,fill:true,tension:0.35}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+    tooltip:{callbacks:{title:ctx=>`Amount: ${ctx[0].label} ${tok}`,label:ctx=>` Avg improvement: ${ctx.raw.toFixed(4)}% = ${(ctx.raw*100).toFixed(2)} bps`}}
+  },scales:{
+    x:{title:{display:true,text:`Amount In (${tok})`,color:'#8b949e'}},
+    y:{title:{display:true,text:'Improvement (%)',color:'#8b949e'},grid:{color:'#21262d'}}
+  }}});
+}
+function mkStackChart(p){
+  ap2=p;const d=AD[p];
+  if(c2)c2.destroy();
+  const tok=p.split('→')[0];
+  c2=new Chart('stackChart',{type:'bar',data:{
+    labels:d.a.map(x=>x.toLocaleString()),
+    datasets:[
+      {label:'EVM Only',data:d.evm,backgroundColor:C.evm+'99',borderColor:C.evm,borderWidth:1,stack:'s'},
+      {label:'Split (EVM+CLOB)',data:d.spl,backgroundColor:C.spl+'99',borderColor:C.spl,borderWidth:1,stack:'s'},
+      {label:'CLOB Only',data:d.clb,backgroundColor:C.clb+'66',borderColor:C.clb,borderWidth:1,stack:'s'}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#e6edf3',font:{size:11}}}},
+  scales:{
+    x:{stacked:true,title:{display:true,text:`Amount In (${tok})`,color:'#8b949e'}},
+    y:{stacked:true,title:{display:true,text:'Count (out of 30 iterations)',color:'#8b949e'},grid:{color:'#21262d'}}
+  }}});
+}
+tabs('tabs1',ap,mkLineChart); tabs('tabs2',ap2,mkStackChart);
+mkLineChart(ap); mkStackChart(ap2);
+
+// ── Mini charts
+['HYPE→USDC','UETH→USDC','UBTC→USDC','USDC→HYPE','USDC→UETH','USDC→UBTC'].forEach((p,i)=>{
+  const d=AD[p];
+  new Chart('m'+i,{type:'bar',data:{
+    labels:d.a.map(x=>x.toLocaleString()),
+    datasets:[{data:d.i,backgroundColor:d.i.map(v=>v>0.5?C.evm+'cc':v>0.05?C.spl+'cc':C.clb+'66'),borderRadius:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:c=>` ${c.raw.toFixed(4)}%`}}},
+  scales:{x:{ticks:{font:{size:9},maxRotation:45}},y:{grid:{color:'#21262d'},ticks:{font:{size:9}}}}}});
+});
+
+// ── Table
+const STATS={
+  'HYPE→USDC':{t:210,spl:26,evm:84,clb:100,pct:52.9,avg:1.85,mx:3.81,rng:'1–200 HYPE (EVM)'},
+  'UETH→USDC':{t:210,spl:17,evm:0,clb:193,pct:8.1,avg:0.09,mx:0.44,rng:'0.05–0.1 UETH (Split)'},
+  'UBTC→USDC':{t:357,spl:39,evm:33,clb:285,pct:20.2,avg:0.31,mx:3.58,rng:'0.001–0.05 UBTC (Split/EVM)'},
+  'USDC→HYPE':{t:350,spl:18,evm:147,clb:185,pct:47.4,avg:13.19,mx:84.0,rng:'$20–$10K (EVM dominant)'},
+  'USDC→UETH':{t:343,spl:4,evm:71,clb:268,pct:21.9,avg:5.70,mx:28.6,rng:'$20–$500 (EVM dominant)'},
+  'USDC→UBTC':{t:351,spl:28,evm:117,clb:206,pct:41.6,avg:22.3,mx:194.8,rng:'$20–$1K (EVM dominant)'}
+};
+const tb=document.getElementById('tbl');
+PAIRS.forEach(p=>{
+  const s=STATS[p];
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td style="font-weight:600;color:var(--accent)">${p}</td>
+    <td>${s.t}</td>
+    <td><span class="pill pb">${s.spl} (${(s.spl/s.t*100).toFixed(0)}%)</span></td>
+    <td><span class="pill pp">${s.evm} (${(s.evm/s.t*100).toFixed(0)}%)</span></td>
+    <td><span class="pill pg">${s.clb} (${(s.clb/s.t*100).toFixed(0)}%)</span></td>
+    <td>${s.pct}%</td>
+    <td style="color:var(--green);font-weight:600">${s.avg.toFixed(2)} bps</td>
+    <td style="color:var(--orange);font-weight:600">${s.mx.toFixed(1)} bps</td>
+    <td style="color:var(--muted);font-size:11px">${s.rng}</td>`;
+  tb.appendChild(tr);
+});
+</script>
+</body>
+</html>
